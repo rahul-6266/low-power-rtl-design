@@ -44,6 +44,15 @@ iverilog -g2012 -Wall -o sim_lp.vvp rtl/low_power_datapath.v tb/low_power_tb.sv 
 - **Verilator Lint:** 0 warnings/errors.
 - **Simulation:** `ALL LOW-POWER RTL TESTS PASSED (Gated clk edges=29 vs Ungated=53)`.
 
+## Simulation Waveforms
+
+![Low-Power RTL Clock Gating and Idle Detection Waveform](docs/waveforms/low_power_clock_gating.png)
+
+*Captured from genuine Icarus Verilog simulation (`low_power_tb.vcd`, `85.0–365.0 ns` window):*
+- **Idle Detection & Clock Gating:** After `data_valid` deasserts (`120 ns`), `idle_cnt` counts up to `0x4`, transitioning `pwr_state_g` from `0x0` (`PWR_ACTIVE`) → `0x1` (`PWR_IDLE`) → `0x2` (`PWR_SLEEP`) and dropping `cg_en`. `gclk_g` stops toggling at `170 ns` while `clk` and `gclk_u` continue toggling.
+- **Wakeup:** Asserting `wakeup_req` (`320 ns`) re-enables `cg_en` and resumes `gclk_g` for the next burst.
+- *Note: This waveform demonstrates behavioral RTL clock-edge reduction (`29` vs `53` edges), not measured silicon power savings.*
+
 ## 11. Known Limitations
 - RTL clock-edge toggle reduction demonstrates architectural gating correctness, **not** silicon-level mW power savings (which require standard-cell synthesis, SAIF/VCD switching annotation, and foundry power libraries).
 
