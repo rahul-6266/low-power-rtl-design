@@ -1,0 +1,24 @@
+name: Low-Power RTL CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog and Verilator
+        run: sudo apt-get update && sudo apt-get install -y iverilog verilator
+      - name: Lint RTL with Verilator
+        run: verilator --lint-only -Wall rtl/low_power_datapath.v
+      - name: Simulate Low-Power Equivalence & Clock Gating
+        run: |
+          iverilog -g2012 -Wall -o sim_lp.vvp rtl/low_power_datapath.v tb/low_power_tb.sv
+          vvp sim_lp.vvp
