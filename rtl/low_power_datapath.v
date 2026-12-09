@@ -1,5 +1,6 @@
 `timescale 1ns/1ps
 
+/* verilator lint_off DECLFILENAME */
 module icg_cell (
     input  wire clk,
     input  wire en,
@@ -14,6 +15,7 @@ module icg_cell (
     /* verilator lint_on LATCH */
     assign gclk = clk & en_latched;
 endmodule
+/* verilator lint_on DECLFILENAME */
 
 module low_power_datapath #(
     parameter integer DATA_WIDTH  = 16,
